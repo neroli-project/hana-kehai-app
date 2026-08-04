@@ -1,8 +1,9 @@
 // ==========================================================================
-// 🚨 Firebaseの機能をインターネットから読み込む設定（スッキリ修正版！）
+// 🚨 Firebaseの機能をインターネットから読み込む設定（匿名認証付き！）
 // ==========================================================================
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
-// 💡 update を追加して安全に更新できるようにしたよ！
+// 🔒 認証機能（getAuth, signInAnonymously）を追加！
+import { getAuth, signInAnonymously } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-auth.js";
 import { getDatabase, ref, set, update, onValue, child, get } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-database.js";
 
 // ⚠️あなたの「秘密の鍵」
@@ -20,6 +21,14 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const database = getDatabase(app);
 
+// 🔒 画面を開いた瞬間に裏側で自動で匿名ログインする魔法！
+const auth = getAuth(app);
+signInAnonymously(auth).then(() => {
+    console.log("裏側で匿名ログイン成功！安全に通信できます。");
+}).catch((error) => {
+    console.error("匿名ログインエラー:", error);
+});
+
 // ==========================================================================
 // 👥 URLから「部屋名」と「自分の名前」を読み取る仕組み
 // ==========================================================================
@@ -32,7 +41,6 @@ console.log(`現在の部屋: 【 ${roomId} 】 / あなたの名前: 【 ${myId
 // データベースの保存先
 const myRef = ref(database, `rooms/${roomId}/users/${myId}`);
 const roomRef = ref(database, `rooms/${roomId}/users`);
-
 // ==========================================================================
 // 🛠️ 共通で使う大事な関数
 // ==========================================================================
